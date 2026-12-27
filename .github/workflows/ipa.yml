@@ -1,0 +1,20 @@
+name: ipa
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          APP=Payload/Drift.app
+          mkdir -p $APP
+          URL=https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js
+          curl -fL -o $APP/three.min.js $URL
+          sed -e "s|$URL|three.min.js|" -e 's|</style>|.t,#hud,#menu,canvas+canvas{margin-left:env(safe-area-inset-left);margin-right:env(safe-area-inset-right)}</style>|' zimniy-drift.html > $APP/index.html
+          cp Info.plist $APP/
+          xcrun -sdk iphoneos swiftc -target arm64-apple-ios14.0 main.swift -o $APP/Drift
+          zip -r Drift.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Drift-ipa
+          path: Drift.ipa
